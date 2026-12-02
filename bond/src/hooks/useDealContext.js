@@ -12,7 +12,7 @@ import {
   getEligibleTranches,
   normalizeTranche,
   parsePctish,
-} from '../dealContext.js'
+} from '../utils/dealContext.js'
 
 const emptyGroupData = { groupNumber: '', pools: [], schedule: [] }
 
@@ -132,7 +132,9 @@ const useDealContext = (rules = {}) => {
         .filter((result) => result.status === 'rejected')
         .map((result) => getApiErrorMessage(result.reason))
       if (errors.length) {
-        setContextNotice(`Some deal defaults are unavailable: ${errors.join('; ')}`)
+        setContextNotice(
+          `Some deal details couldn’t be loaded, so a few fields may use standard defaults. ${errors.join('; ')}`,
+        )
       }
     })
 

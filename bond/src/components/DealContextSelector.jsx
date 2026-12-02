@@ -23,20 +23,32 @@ const DealContextSelector = ({ context }) => {
         deal.group_count == null ? '' : ` · ${deal.group_count} groups`
       }`,
     }
-
   })
+  const selectedDeal = context.deals.find(
+    (deal) => String(deal.deal_id || deal.id) === String(context.dealId),
+  )
+  const dealSummary = selectedDeal
+    ? [
+        selectedDeal.issuer_name,
+        selectedDeal.group_count == null
+          ? null
+          : `${selectedDeal.group_count} groups`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
 
   return (
-    <section className="control-card" aria-labelledby="deal-context-title">
-      <div className="card-heading">
+    <section className="deal-selection" aria-labelledby="deal-context-title">
+      <div className="deal-selection-heading">
+        <span className="workflow-step" aria-hidden="true">01</span>
         <div>
           <p className="section-label">Deal context</p>
-          <h2 id="deal-context-title">Choose a deal to auto-fill</h2>
+          <h2 id="deal-context-title">Select a deal and structure</h2>
         </div>
-        <span className="badge">Live data</span>
       </div>
 
-      <div className="form-grid form-grid-3">
+      <div className="form-grid form-grid-3 deal-context-fields">
         <label>
           <span>Deal</span>
           <select
@@ -67,7 +79,7 @@ const DealContextSelector = ({ context }) => {
           >
             {!context.groups.length ? (
               <option value="">
-                {context.loadingContext ? 'Loading groups…' : 'No eligible groups'}
+                {context.loadingContext ? 'Loading groups…' : 'No compatible groups'}
               </option>
             ) : (
               context.groups.map((group) => (
@@ -88,7 +100,7 @@ const DealContextSelector = ({ context }) => {
           >
             {!context.tranches.length ? (
               <option value="">
-                {context.loadingContext ? 'Loading classes…' : 'No eligible classes'}
+                {context.loadingContext ? 'Loading classes…' : 'No compatible classes'}
               </option>
             ) : (
               context.tranches.map((tranche) => (
@@ -101,14 +113,25 @@ const DealContextSelector = ({ context }) => {
         </label>
       </div>
 
+      {selectedDeal && (
+        <p className="deal-summary">
+          <strong>
+            {selectedDeal.series_name ||
+              selectedDeal.deal_name ||
+              selectedDeal.deal_id}
+          </strong>
+          {dealSummary && <span>{dealSummary}</span>}
+        </p>
+      )}
+
       {context.dealsError && (
         <p className="context-error" role="alert">
-          Could not load deals: {context.dealsError}
+          We couldn’t load deals. {context.dealsError}
         </p>
       )}
       {context.contextError && (
         <p className="context-error" role="alert">
-          Could not load deal details: {context.contextError}
+          We couldn’t load this deal’s details. {context.contextError}
         </p>
       )}
       {context.contextNotice && (

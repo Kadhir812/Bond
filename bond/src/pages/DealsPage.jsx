@@ -78,10 +78,10 @@ const DealsPage = () => {
         {error ? (
           <section className="message-panel error-panel" role="alert">
             <div>
-              <h2>Deals couldn’t be loaded</h2>
+              <h2>We couldn’t load the deals</h2>
               <p>{error}</p>
               <button type="button" className="retry-button" onClick={retry}>
-                Try again
+                Try loading again
               </button>
             </div>
           </section>

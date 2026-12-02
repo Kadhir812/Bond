@@ -76,10 +76,44 @@ const runFormula = async (path, payload) => {
 }
 
 const getApiErrorMessage = (error) => {
-  const detail = error?.response?.data?.detail || error?.response?.data?.message
-  if (typeof detail === 'string') return detail
-  if (detail != null) return JSON.stringify(detail)
-  return error?.message || 'The API request failed.'
+  const detail =
+    error?.response?.data?.detail ?? error?.response?.data?.message
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (Array.isArray(detail)) {
+    const messages = detail
+      .map((item) => item?.msg || item?.message || item)
+      .filter((message) => typeof message === 'string' && message.trim())
+    if (messages.length) return messages.join(' ')
+  }
+  if (typeof detail?.message === 'string') return detail.message
+
+  if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') {
+    return 'The request took too long. Please try again.'
+  }
+
+  const status = error?.response?.status
+  if (status === 400 || status === 422) {
+    return 'Some values were not accepted. Please review your entries and try again.'
+  }
+  if (status === 401 || status === 403) {
+    return 'You do not have permission to complete this request.'
+  }
+  if (status === 404) {
+    return 'The requested deal or calculation could not be found. Please try another one.'
+  }
+  if (status === 429) {
+    return 'There are too many requests right now. Please wait a moment and try again.'
+  }
+  if (status >= 500) {
+    return 'The server could not complete this request. Please try again shortly.'
+  }
+  if (typeof error?.message === 'string' && error.message.includes('unexpected response')) {
+    return 'The server returned data in an unexpected format. Please try again later.'
+  }
+  if (!error?.response) {
+    return 'We could not reach the server. Check your connection and try again.'
+  }
+  return 'Something went wrong. Please try again.'
 }
 
 export {

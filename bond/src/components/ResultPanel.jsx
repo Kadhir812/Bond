@@ -223,11 +223,13 @@ const ResultPanel = ({ data, title, error }) => {
     <section className="readable-box" aria-live="polite">
       {error ? (
         <div className="result-error" role="alert">
-          <strong>Calculation failed</strong>
+          <strong>We couldn’t complete the calculation</strong>
           <p>{error}</p>
         </div>
       ) : data == null ? (
-        <p className="empty-note">Run a calculation to see the result.</p>
+        <p className="empty-note">
+          Add your inputs, then select Calculate to see the results here.
+        </p>
       ) : isScalar ? (
         <div className="result-callout">
           {formulaTitle && <h3>{formulaTitle}</h3>}

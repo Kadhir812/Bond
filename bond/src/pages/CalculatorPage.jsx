@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import DealContextSelector from '../components/DealContextSelector.jsx'
 import FormulaCalculator from '../components/FormulaCalculator.jsx'
-import { getCalculator } from '../calculators.js'
+import { getCalculator } from '../utils/calculators.js'
 import { useDealContext } from '../hooks/useDealContext.js'
 
 const noRules = Object.freeze({})
@@ -21,10 +21,6 @@ const CalculatorPage = ({ section }) => {
           <p className="eyebrow">{calculator.eyebrow}</p>
           <h1>{calculator.title}</h1>
         </div>
-        <span className="connection-pill">
-          <span className={`connection-dot${context.dealsError ? ' offline' : ''}`} />
-          {context.dealsError ? 'API unavailable' : 'Backend connected'}
-        </span>
       </header>
 
       <div className="content">
